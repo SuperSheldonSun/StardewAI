@@ -1,6 +1,6 @@
 <h1 align="center">StardewAI</h1>
 
-<p align="center">A Stardew Valley chat assistant that uses the wiki and your in-game date to give you a hint or a full walkthrough.</p>
+<p align="center">Ask “What should I do today?” in summer, switch to winter and ask again.</p>
 
 <p align="center">
   <a href="https://drive.google.com/file/d/1KXhtEeb4LzFSTpLGvUqv6U98tGweAf7W/view?usp=sharing"><strong>▶ Watch the full demo (2:57)</strong></a> ·
@@ -15,6 +15,8 @@
 </p>
 
 <p align="center"><em>“What should I do today?” · Year 5, Day 10 · Summer → Winter</em></p>
+
+I co-developed this project with [the StardewAI team](https://github.com/TheRealWiseWolfHolo/StardewAI). I worked on retrieval, the chat API and the interface. The assistant uses the in-game date and five turns of history to answer follow-up questions. Hints mode limits the tools it can call to avoid giving away a full walkthrough.
 
 ## Inside the demo
 
@@ -38,6 +40,16 @@ The mode switch changes which tools the agent can call. In **Hints**, it gets a 
 
 A walkthrough may link to the closest wiki search result when the model omits a source. Treat that link as a starting point for checking the answer.
 
+## Check the crop planner without an API key
+
+If you plant on day 1 and wait seven days for the first harvest, a seven-day regrowth cycle gives you harvests on days 8, 15 and 22. Counting day 29 would underestimate how many seeds you need. The planner now checks that boundary and refuses to treat an unknown seed price as free.
+
+```bash
+python -m unittest discover -s tests -p test_planner.py -v
+```
+
+[These tests](tests/test_planner.py) use a small simulated wiki result. They check the calculation, including missing information and season mismatches. Live retrieval can still miss a price or a growth period.
+
 ## Run locally
 
 Use Python 3.11, Git LFS, and an OpenAI API key. The agent uses the LangChain 0.3 API.
@@ -49,7 +61,7 @@ cd StardewAI
 git lfs pull
 python3.11 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt "langchain>=0.3,<0.4" "langchain-openai>=0.3,<0.4"
+python -m pip install -r requirements.txt
 ```
 
 Create a local `.env` file in the project root. Set `OPENAI_MODEL` to a chat model available to your account that supports function calling.
